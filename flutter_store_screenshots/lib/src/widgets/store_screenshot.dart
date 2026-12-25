@@ -58,7 +58,11 @@ class ScreenshotRender extends StatelessWidget {
             child: SizedBox(
               width: size.width,
               height: size.height,
-              child: Builder(builder: builder),
+              // Key the canvas by its builder so that swapping in another
+              // screenshot rebuilds it from scratch. Otherwise stateful widgets
+              // such as the Navigator in ScreenshotContent are reused and keep
+              // showing the previous screen.
+              child: Builder(key: ObjectKey(builder), builder: builder),
             ),
           ),
         ),
