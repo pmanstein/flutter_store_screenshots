@@ -336,6 +336,7 @@ class _ScreenshotsHomeState extends State<_ScreenshotsHome> {
 
     final outputBase = _outputBase;
 
+    String? errorMessage;
     try {
       for (final locale in widget.locales) {
         for (final set in widget.screenshotSets) {
@@ -410,6 +411,9 @@ class _ScreenshotsHomeState extends State<_ScreenshotsHome> {
           }
         }
       }
+    } catch (error, stackTrace) {
+      debugPrint('Screenshot export failed: $error\n$stackTrace');
+      errorMessage = 'Export failed after $done of $total screenshots: $error';
     } finally {
       progressNotifier.dispose();
     }
@@ -418,7 +422,9 @@ class _ScreenshotsHomeState extends State<_ScreenshotsHome> {
       Navigator.of(context, rootNavigator: true).pop();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Saved $done screenshots to $outputBase'),
+          content: Text(
+            errorMessage ?? 'Saved $done screenshots to $outputBase',
+          ),
           duration: const Duration(seconds: 6),
         ),
       );
