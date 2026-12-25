@@ -1,9 +1,8 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../models/screenshot_set.dart';
 import '../models/store_screenshot.dart';
@@ -164,9 +163,8 @@ class _ScreenshotsHomeState extends State<_ScreenshotsHome> {
                 IconButton(
                   icon: const Icon(Icons.folder_open_outlined),
                   tooltip: 'Open screenshots folder in Finder',
-                  onPressed: _screenshotsDirExists
-                      ? _openScreenshotsFolder
-                      : null,
+                  onPressed:
+                      _screenshotsDirExists ? _openScreenshotsFolder : null,
                 ),
                 IconButton(
                   icon: const Icon(Icons.file_download_outlined),
@@ -213,8 +211,7 @@ class _ScreenshotsHomeState extends State<_ScreenshotsHome> {
     ScreenshotSet set, {
     required double previewHeight,
   }) {
-    final resolvedLocale =
-        screenshot.locale ??
+    final resolvedLocale = screenshot.locale ??
         set.locale ??
         widget.locales[widget.selectedLocaleIndex];
     final resolvedPlatform = screenshot.targetPlatform ?? set.targetPlatform;
@@ -257,8 +254,7 @@ class _ScreenshotsHomeState extends State<_ScreenshotsHome> {
   }
 
   Future<void> _exportAll(BuildContext context) async {
-    final total =
-        widget.locales.length *
+    final total = widget.locales.length *
         widget.screenshotSets.fold<int>(
           0,
           (sum, set) => sum + set.storeScreenshots.length,
@@ -271,7 +267,7 @@ class _ScreenshotsHomeState extends State<_ScreenshotsHome> {
     var captureLocale = widget.locales.first;
     var captureSize =
         (widget.screenshotSets.first.storeScreenshots.first.size ??
-        widget.screenshotSets.first.size)!;
+            widget.screenshotSets.first.size)!;
     var capturePixelDensity = 1.0;
     TargetPlatform? capturePlatform;
     ThemeData? captureTheme;
@@ -376,9 +372,8 @@ class _ScreenshotsHomeState extends State<_ScreenshotsHome> {
             if (captureDelay != null) await Future.delayed(captureDelay);
 
             // Capture from the on-screen RepaintBoundary.
-            final boundary =
-                captureKey.currentContext?.findRenderObject()
-                    as RenderRepaintBoundary?;
+            final boundary = captureKey.currentContext?.findRenderObject()
+                as RenderRepaintBoundary?;
             if (boundary == null || boundary.size.isEmpty) {
               throw Exception(
                 'Could not capture screenshot: render boundary is empty.',
@@ -396,9 +391,8 @@ class _ScreenshotsHomeState extends State<_ScreenshotsHome> {
             final setFolder = _sanitizeSetName(set.name);
             final localeTag = locale.toLanguageTag();
             final index = (i + 1).toString().padLeft(2, '0');
-            final nameSuffix = screenshot.name != null
-                ? '_${screenshot.name}'
-                : '';
+            final nameSuffix =
+                screenshot.name != null ? '_${screenshot.name}' : '';
             final fileName = '$index$nameSuffix.png';
             final dir = Directory(
               '$outputBase${Platform.pathSeparator}$setFolder${Platform.pathSeparator}$localeTag',

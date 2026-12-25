@@ -1,5 +1,5 @@
 import 'package:device_frame/device_frame.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_store_screenshots/flutter_store_screenshots.dart';
 
 import 'app_screens/detail_screen.dart';
