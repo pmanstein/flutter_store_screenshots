@@ -275,6 +275,7 @@ class _ScreenshotsHomeState extends State<_ScreenshotsHome> {
         widget.screenshotSets.first.storeScreenshots.first.builder;
 
     final captureKey = GlobalKey();
+    final localizedKey = GlobalKey();
     final progressNotifier = ValueNotifier<String>('0 / $total');
     // Hook assigned by the StatefulBuilder so we can trigger dialog rebuilds.
     late void Function(void Function()) setDialogState;
@@ -310,6 +311,7 @@ class _ScreenshotsHomeState extends State<_ScreenshotsHome> {
                           size: captureSize,
                           pixelDensity: capturePixelDensity,
                           builder: captureBuilder,
+                          localizedKey: localizedKey,
                         ),
                       ),
                     ),
@@ -334,6 +336,7 @@ class _ScreenshotsHomeState extends State<_ScreenshotsHome> {
 
     final outputBase = _outputBase;
 
+    String? errorMessage;
     try {
       for (final locale in widget.locales) {
         for (final set in widget.screenshotSets) {
@@ -365,6 +368,7 @@ class _ScreenshotsHomeState extends State<_ScreenshotsHome> {
 
             // Wait for the new content to be fully rendered.
             await WidgetsBinding.instance.endOfFrame;
+            await _waitForLocale(localizedKey, resolvedLocale);
 
             // Apply optional capture delay (e.g. to let fade-in animations
             // from cached_network_image finish before capturing).
@@ -407,6 +411,9 @@ class _ScreenshotsHomeState extends State<_ScreenshotsHome> {
           }
         }
       }
+    } catch (error, stackTrace) {
+      debugPrint('Screenshot export failed: $error\n$stackTrace');
+      errorMessage = 'Export failed after $done of $total screenshots: $error';
     } finally {
       progressNotifier.dispose();
     }
@@ -415,13 +422,43 @@ class _ScreenshotsHomeState extends State<_ScreenshotsHome> {
       Navigator.of(context, rootNavigator: true).pop();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Saved $done screenshots to $outputBase'),
+          content: Text(
+            errorMessage ?? 'Saved $done screenshots to $outputBase',
+          ),
           duration: const Duration(seconds: 6),
         ),
       );
     }
     await _checkScreenshotsDirExists();
   }
+
+  /// Waits until the content below [key] is painted with [locale].
+  ///
+  /// Localizations delegates may load asynchronously. Until they are done,
+  /// [Localizations] keeps showing the previous locale, or nothing at all.
+  static Future<void> _waitForLocale(GlobalKey key, Locale locale) async {
+    final stopwatch = Stopwatch()..start();
+    while (true) {
+      final context = key.currentContext;
+      if (context != null &&
+          context.mounted &&
+          Localizations.localeOf(context) == locale) {
+        // The locale is updated before the content is rebuilt with it, so wait
+        // for the frame that paints it.
+        await WidgetsBinding.instance.endOfFrame;
+        return;
+      }
+      if (stopwatch.elapsed > _localeTimeout) {
+        throw Exception(
+          'Could not capture screenshot: localizations for '
+          '${locale.toLanguageTag()} did not load in time.',
+        );
+      }
+      await WidgetsBinding.instance.endOfFrame;
+    }
+  }
+
+  static const _localeTimeout = Duration(seconds: 10);
 
   static String _sanitizeSetName(String name) => name
       .replaceAll('"', 'in')
