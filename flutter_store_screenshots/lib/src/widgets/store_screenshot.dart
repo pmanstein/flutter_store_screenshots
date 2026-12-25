@@ -11,6 +11,7 @@ class ScreenshotRender extends StatelessWidget {
     required this.size,
     required this.pixelDensity,
     required this.builder,
+    this.localizedKey,
   });
 
   final Locale locale;
@@ -24,6 +25,13 @@ class ScreenshotRender extends StatelessWidget {
   /// already set up. Use [ScreenshotContent] inside this builder to embed
   /// isolated app screens.
   final WidgetBuilder builder;
+
+  /// Optional key for the subtree below the overridden [Localizations].
+  ///
+  /// Its context only exists once the localizations are loaded, and
+  /// `Localizations.localeOf` on it returns the locale that is actually shown.
+  /// This can lag behind [locale], since delegates may load asynchronously.
+  final GlobalKey? localizedKey;
 
   ThemeData _resolveTheme() {
     if (theme != null && platform != null) {
@@ -55,6 +63,7 @@ class ScreenshotRender extends StatelessWidget {
           context: context,
           locale: locale,
           child: IgnorePointer(
+            key: localizedKey,
             child: SizedBox(
               width: size.width,
               height: size.height,
