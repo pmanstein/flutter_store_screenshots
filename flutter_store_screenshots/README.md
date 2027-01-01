@@ -13,6 +13,7 @@ Create a dedicated screenshot app (e.g. `store_screenshots/`) and add the depend
 ```yaml
 dependencies:
   flutter_store_screenshots: ^0.1.0
+  material_ui: ^1.14.0
   my_app:
     path: ../my_app  # import your app's widgets and localisation
 ```
@@ -23,8 +24,8 @@ dependencies:
 
 ```dart
 import 'package:device_frame/device_frame.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_store_screenshots/flutter_store_screenshots.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   runApp(
