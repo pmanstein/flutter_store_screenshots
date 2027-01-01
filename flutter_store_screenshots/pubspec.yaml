@@ -10,8 +10,8 @@ repository: https://github.com/SEGVeenstra/flutter_store_screenshots
 issue_tracker: https://github.com/SEGVeenstra/flutter_store_screenshots/issues
 
 environment:
-  sdk: ">=3.0.0 <4.0.0"
-  flutter: ">=3.0.0"
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
 
 topics:
   - screenshots
