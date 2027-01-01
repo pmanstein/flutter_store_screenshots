@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Internal widget that renders a single screenshot with fully resolved
 /// configuration values.
